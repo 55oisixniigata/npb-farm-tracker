@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NPBファーム 集客トラッカー 2026</title>
-<meta name="description" content="プロ野球ファーム（二軍）14球団のホーム試合の観客動員数を、累計・平均・昨年との比較・土日と平日の違いで見られます。">
+<meta name="description" content="プロ野球ファーム（二軍）14球団のホーム試合の観客動員数を、累計・平均・昨年との比較・土日祝と平日の違いで見られます。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="NPBファーム 集客トラッカー 2026">
-<meta property="og:description" content="プロ野球ファーム（二軍）14球団のホーム試合の観客動員数を、累計・平均・昨年との比較・土日と平日の違いで見られます。">
+<meta property="og:description" content="プロ野球ファーム（二軍）14球団のホーム試合の観客動員数を、累計・平均・昨年との比較・土日祝と平日の違いで見られます。">
 <meta property="og:url" content="https://55oisixniigata.github.io/npb-farm-tracker/">
 <meta property="og:image" content="https://55oisixniigata.github.io/npb-farm-tracker/ogp.png">
 <meta property="og:locale" content="ja_JP">
@@ -139,10 +139,10 @@ h1{font-size:var(--font-600);line-height:var(--line-600)}
     <div class="chart-box"><canvas id="lineChart" role="img" aria-label="観客動員数の推移の折れ線グラフ"></canvas></div>
   </section>
   <section class="chart-panel">
-    <div class="chart-header"><h2>土日と平日の比較（1試合平均・人）</h2><div class="legend"><span class="legend-item">濃い色：土日</span><span class="legend-item">薄い色：平日</span></div></div>
+    <div class="chart-header"><h2>土日祝と平日の比較（1試合平均・人）</h2><div class="legend"><span class="legend-item">濃い色：土日祝</span><span class="legend-item">薄い色：平日</span></div></div>
     <p class="lead" id="week-lead"></p>
-    <div class="chart-box tall"><canvas id="weekChart" role="img" aria-label="球団別に土日と平日の平均入場者数を比べた棒グラフ"></canvas></div>
-    <p class="panel-note">土日が平日の何倍かを、大きい順に並べています。平日には祝日も含みます。</p>
+    <div class="chart-box tall"><canvas id="weekChart" role="img" aria-label="球団別に土日祝と平日の平均入場者数を比べた棒グラフ"></canvas></div>
+    <p class="panel-note">土日祝が平日の何倍かを、大きい順に並べています。祝日と振替休日は土日祝に含みます。</p>
   </section>
   <section class="chart-panel">
     <div class="chart-header"><h2>昨年との比較（1試合平均・人）</h2><div class="legend"><span class="legend-item">濃い色：2026年</span><span class="legend-item">薄い色：2025年</span></div></div>
@@ -151,7 +151,7 @@ h1{font-size:var(--font-600);line-height:var(--line-600)}
     <div id="yoy-notes"></div>
   </section>
 </div>
-<p class="note">出所：dメニュースポーツ。ホーム試合を球団ごとに集計しています。<span id="checked"></span></p>
+<p class="note">出所：NPB公式サイト。ホーム試合を球団ごとに集計しています。<span id="checked"></span></p>
 </main>
 
 <script>
@@ -174,7 +174,9 @@ const $=id=>document.getElementById(id);
 const num=v=>v.toLocaleString();
 const avgOf=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:0;
 const md=d=>d.slice(5).split('-').map(Number).join('/');
-const isWeekend=d=>[0,6].includes(new Date(d+'T00:00:00Z').getUTCDay());
+// 2026年の祝日・休日（内閣府）。試合期間の3月〜11月。年が変わったら更新する
+const HOLIDAYS=new Set(['03-20','04-29','05-03','05-04','05-05','05-06','07-20','08-11','09-21','09-22','09-23','10-12','11-03','11-23'].map(d=>'2026-'+d));
+const isDayOff=d=>HOLIDAYS.has(d)||[0,6].includes(new Date(d+'T00:00:00Z').getUTCDay());
 const axis=(o={})=>({ticks:{color:C.sub,font:FONT,...o.ticks},grid:{color:C.line,display:o.grid!==false},border:{display:false},...o.scale});
 Chart.defaults.animation.duration=matchMedia('(prefers-reduced-motion:reduce)').matches?0:400;
 
@@ -281,7 +283,7 @@ function renderLine(){
     plugins:[ChartDataLabels]});
 }
 
-// 2本の棒を球団ごとに並べるグラフ（土日と平日、今年と昨年で共用）
+// 2本の棒を球団ごとに並べるグラフ（土日祝と平日、今年と昨年で共用）
 function pairChart(id,rows,names,tag,title){
   const wide=WIDE.matches,lab=rows.map(r=>r.label||r.team);
   const cat=axis({grid:false,ticks:{autoSkip:false,color:C.text,maxRotation:0,font:c=>bold(rows[c.index]?.team)}}),val=axis({scale:{beginAtZero:true}});
@@ -297,11 +299,11 @@ function pairChart(id,rows,names,tag,title){
 }
 
 function renderWeek(){
-  const split=es=>[es.filter(e=>isWeekend(e.date)),es.filter(e=>!isWeekend(e.date))].map(a=>a.map(e=>e.audience));
+  const split=es=>[es.filter(e=>isDayOff(e.date)),es.filter(e=>!isDayOff(e.date))].map(a=>a.map(e=>e.audience));
   const rows=Object.entries(teamStats()).map(([t,s])=>{const[e,d]=split(s.games);return{team:t,a:Math.round(avgOf(e)),b:Math.round(avgOf(d)),ne:e.length,nd:d.length,k:avgOf(e)/avgOf(d)};}).filter(r=>r.ne&&r.nd).sort((x,y)=>y.k-x.k);
   const [e,d]=split(entries).map(avgOf),me=rows.find(r=>r.team===team);
-  $('week-lead').textContent=!rows.length?'':me?`${team}は、土日が${num(me.a)}人、平日が${num(me.b)}人で、土日は平日の${me.k.toFixed(1)}倍です。`:`全球団の平均は、土日が${num(Math.round(e))}人、平日が${num(Math.round(d))}人で、土日は平日の${(e/d).toFixed(1)}倍です。`;
-  pairChart('weekChart',rows,['土日','平日'],r=>r.k.toFixed(1)+'倍',r=>`${r.team}（土日${r.ne}試合、平日${r.nd}試合）`);
+  $('week-lead').textContent=!rows.length?'':me?`${team}は、土日祝が${num(me.a)}人、平日が${num(me.b)}人で、土日祝は平日の${me.k.toFixed(1)}倍です。`:`全球団の平均は、土日祝が${num(Math.round(e))}人、平日が${num(Math.round(d))}人で、土日祝は平日の${(e/d).toFixed(1)}倍です。`;
+  pairChart('weekChart',rows,['土日祝','平日'],r=>r.k.toFixed(1)+'倍',r=>`${r.team}（土日祝${r.ne}試合、平日${r.nd}試合）`);
 }
 
 const pct=v=>(v>=100?'+':'−')+Math.abs(v-100)+'%';
