@@ -16,8 +16,11 @@ from pathlib import Path
 import requests
 
 REPO_ROOT = Path(__file__).parent.parent
-DATA_FILE = REPO_ROOT / "data.json"
-OISIX_CSV_FILE = REPO_ROOT / "oisix_home.csv"
+# 年ごとの設定（開幕日、データの保存先、祝日）。年を足すときはこのファイルに書き足す
+SEASONS_FILE = REPO_ROOT / "seasons.json"
+
+# 公式の掲載が遅れた試合を拾うため、直近の何日分を毎回見直すか
+RECHECK_DAYS = 7
 
 # Cloudflare WorkerのURL
 WORKER_URL = "https://npb-farm-scraper.wsss716.workers.dev"
@@ -41,44 +44,51 @@ def norm(name):
     name = name.strip()
     return TEAM_MAP.get(name, name)
 
-def load_data():
-    if DATA_FILE.exists():
-        with open(DATA_FILE, encoding='utf-8') as f:
-            return json.load(f)
-    return {"version": "2026-v0", "games": []}
+def current_season(today):
+    """昨日までに開幕しているシーズンのうち、いちばん新しいもの"""
+    with open(SEASONS_FILE, encoding='utf-8') as f:
+        seasons = json.load(f)
+    yesterday = (today - timedelta(days=1)).isoformat()
+    return max((s for s in seasons if s['start'] <= yesterday), key=lambda s: s['year'])
 
-def save_data(sidecar):
-    with open(DATA_FILE, 'w', encoding='utf-8') as f:
+def load_data(season):
+    path = REPO_ROOT / season['data']
+    if path.exists():
+        with open(path, encoding='utf-8') as f:
+            return json.load(f)
+    return {"version": f"{season['year']}-v0", "games": []}
+
+def save_data(season, sidecar):
+    # 最初の試合が入るまでは、空のファイルを作らない（サイトに年のボタンを出さないため）
+    if not sidecar['games']:
+        return
+    with open(REPO_ROOT / season['data'], 'w', encoding='utf-8') as f:
         json.dump(sidecar, f, ensure_ascii=False, separators=(',', ':'))
 
-def save_oisix_csv(games):
+def save_oisix_csv(season, games):
     """オイシックスのホーム試合のみをCSVに出力する（集客管理シートのIMPORTDATA用）"""
+    if not games:
+        return
     rows = [
         g for g in games
         if g.get('home') == 'オイシックス' and g.get('audience') is not None
     ]
     rows.sort(key=lambda g: g['date'])
-    with open(OISIX_CSV_FILE, 'w', newline='', encoding='utf-8') as f:
+    with open(REPO_ROOT / season['oisix_csv'], 'w', newline='', encoding='utf-8') as f:
         writer = csv.writer(f)
         writer.writerow(['date', 'away', 'audience'])
         for g in rows:
             writer.writerow([g['date'], g['away'], g['audience']])
 
-def get_target_dates(games):
-    if not games:
-        start = date(2026, 3, 14)
-    else:
-        latest = max(g['date'] for g in games)
-        start = date.fromisoformat(latest) + timedelta(days=1)
-    yesterday = date.today() - timedelta(days=1)
-    if start > yesterday:
-        return []
-    dates = []
-    cur = start
-    while cur <= yesterday:
-        dates.append(cur.isoformat())
-        cur += timedelta(days=1)
-    return dates
+def get_target_dates(season, games, today):
+    first = date.fromisoformat(season['start'])
+    last = min(today - timedelta(days=1), date.fromisoformat(season['end']))
+    start = first
+    if games:
+        latest = date.fromisoformat(max(g['date'] for g in games))
+        recheck = today - timedelta(days=RECHECK_DAYS)
+        start = max(first, min(latest + timedelta(days=1), recheck))
+    return [(start + timedelta(days=i)).isoformat() for i in range((last - start).days + 1)]
 
 def fetch_games_for_date(date_str):
     """Cloudflare Worker経由でNPBから試合データを取得"""
@@ -95,23 +105,26 @@ def fetch_games_for_date(date_str):
         print(f"  {date_str}: エラー {e}")
         return []
 
-def next_version(current):
+def next_version(season, current):
     m = re.search(r'v(\d+)$', current)
     n = int(m.group(1)) if m else 0
-    return f'2026-v{n + 1}'
+    return f"{season['year']}-v{n + 1}"
 
 def main():
     print("=== NPBファーム集客トラッカー 自動更新 ===")
 
-    sidecar = load_data()
+    today = date.today()
+    season = current_season(today)
+    print(f"シーズン: {season['year']}年（{season['data']}）")
+    sidecar = load_data(season)
     games = sidecar.get('games', [])
     existing_ids = {g['id'] for g in games}
 
-    target_dates = get_target_dates(games)
+    target_dates = get_target_dates(season, games, today)
     if not target_dates:
-        sidecar['updated_at'] = date.today().isoformat()
-        save_data(sidecar)
-        save_oisix_csv(games)
+        sidecar['updated_at'] = today.isoformat()
+        save_data(season, sidecar)
+        save_oisix_csv(season, games)
         print("✅ すでに最新です（追加データなし）")
         sys.exit(0)
 
@@ -121,7 +134,8 @@ def main():
     for d in target_dates:
         fetched = fetch_games_for_date(d)
         for g in fetched:
-            if g['id'] in existing_ids:
+            # 別の年の試合が混ざらないようにする
+            if g['id'] in existing_ids or not season['start'] <= g['date'] <= season['end']:
                 continue
             # チーム名を正規化
             g['home'] = norm(g['home'])
@@ -132,22 +146,22 @@ def main():
         time.sleep(0.5)
 
     if not new_games:
-        sidecar['updated_at'] = date.today().isoformat()
-        save_data(sidecar)
-        save_oisix_csv(games)
+        sidecar['updated_at'] = today.isoformat()
+        save_data(season, sidecar)
+        save_oisix_csv(season, games)
         print("⚠️  新規データなし（試合なし、または雨天中止）")
         sys.exit(0)
 
     all_games = games + new_games
     all_games.sort(key=lambda x: (x['date'], x['id']))
 
-    new_version = next_version(sidecar.get('version', '2026-v0'))
+    new_version = next_version(season, sidecar.get('version', ''))
     sidecar['version'] = new_version
-    sidecar['updated_at'] = date.today().isoformat()  # ← これを追加
+    sidecar['updated_at'] = today.isoformat()  # ← これを追加
     sidecar['games'] = all_games
-    save_data(sidecar)
-    save_oisix_csv(all_games)
-    send_slack(new_games, all_games, os.environ.get('SLACK_WEBHOOK_URL', ''))
+    save_data(season, sidecar)
+    save_oisix_csv(season, all_games)
+    send_slack(season, new_games, all_games, os.environ.get('SLACK_WEBHOOK_URL', ''))
 
     print(f"\n✅ 更新完了: +{len(new_games)}試合 / 累計{len(all_games)}試合 / {new_version}")
 
@@ -163,7 +177,7 @@ def main():
         medal = ['🥇', '🥈', '🥉'][i - 1] if i <= 3 else f'{i}.'
         print(f"{medal} {team}: {s['total']:,}人 ({s['count']}試合 / avg {avg:,}人)")
 
-def send_slack(new_games, all_games, webhook_url):
+def send_slack(season, new_games, all_games, webhook_url):
     if not webhook_url:
         return
     
@@ -186,7 +200,7 @@ def send_slack(new_games, all_games, webhook_url):
         ranking_lines.append(f'{medal}　{team}：{s["total"]:,}人　（avg {avg:,}人）')
     
     text = (
-        f'📣 *NPBファーム集客トラッカー更新*\n'
+        f'📣 *NPBファーム集客トラッカー{season["year"]} 更新*\n'
         f'📅 {start_date}〜{end_date}　／　📊 +{len(new_games)}試合（累計 {len(all_games)}試合）\n\n'
         f'━━━━━━━━━━━━━━━━━━━━━━\n'
         f'🏆 ホーム観客動員数ランキング\n'

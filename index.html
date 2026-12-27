@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NPBファーム 集客トラッカー 2026</title>
-<meta name="description" content="プロ野球ファーム（二軍）14球団のホーム試合の観客動員数を、累計・平均・昨年との比較・土日祝と平日の違いで見られます。">
+<title>NPBファーム 集客トラッカー</title>
+<meta name="description" content="プロ野球ファーム（二軍）14球団のホーム試合の観客動員数を、累計・平均・前年との比較・土日祝と平日の違いで見られます。">
 <meta property="og:type" content="website">
-<meta property="og:title" content="NPBファーム 集客トラッカー 2026">
-<meta property="og:description" content="プロ野球ファーム（二軍）14球団のホーム試合の観客動員数を、累計・平均・昨年との比較・土日祝と平日の違いで見られます。">
+<meta property="og:title" content="NPBファーム 集客トラッカー">
+<meta property="og:description" content="プロ野球ファーム（二軍）14球団のホーム試合の観客動員数を、累計・平均・前年との比較・土日祝と平日の違いで見られます。">
 <meta property="og:url" content="https://55oisixniigata.github.io/npb-farm-tracker/">
 <meta property="og:image" content="https://55oisixniigata.github.io/npb-farm-tracker/ogp.png">
 <meta property="og:locale" content="ja_JP">
@@ -39,6 +39,12 @@ header{position:relative;overflow:hidden;background:#14233C;color:var(--color-te
 .head{max-width:var(--size-content);margin:0 auto;padding:var(--space-300) var(--space-200)}
 h1{font-size:var(--font-500);line-height:var(--line-500)}
 h2{font-size:var(--font-400);line-height:var(--line-400)}
+.title-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-150) var(--space-300)}
+.years{display:flex;gap:var(--space-100)}.years[hidden]{display:none}
+.year{min-height:var(--size-control);padding:0 var(--space-200);background:transparent;border:var(--stroke-1) solid var(--color-compare);border-radius:var(--radius-m);color:var(--color-text-inverse);font:var(--weight-regular) var(--font-200)/var(--line-200) var(--font-family);cursor:pointer}
+.year.active{background:var(--color-surface);border-color:var(--color-surface);color:var(--color-text);font-weight:var(--weight-bold)}
+@media(max-width:767.98px){.title-row:has(.years:not([hidden]))+.sub{margin-top:var(--space-150)}}
+header :focus-visible{outline-color:var(--color-text-inverse)}
 .sub{font-size:var(--font-200);line-height:var(--line-200);margin-top:var(--space-050)}
 .sub span{display:inline-block;margin-right:var(--space-200)}
 .note{font-size:var(--font-100);line-height:var(--line-100);color:var(--color-text-subtle);margin-top:var(--space-300)}
@@ -69,6 +75,7 @@ h2{font-size:var(--font-400);line-height:var(--line-400)}
 .panel-note{font-size:var(--font-100);line-height:var(--line-100);color:var(--color-text-subtle);margin-top:var(--space-150)}
 .rank{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-300)}
 .chart-box{position:relative;height:var(--size-chart)}
+.chart-box[hidden],.legend[hidden]{display:none}
 .chart-box canvas{position:absolute;inset:0}
 .chart-box.tall{height:calc(var(--size-chart)*2)}
 .legend{display:flex;flex-wrap:wrap;gap:var(--space-050) var(--space-200);font-size:var(--font-100);line-height:var(--line-100);color:var(--color-text-subtle)}
@@ -106,7 +113,7 @@ h1{font-size:var(--font-600);line-height:var(--line-600)}
 </head>
 <body>
 <header><svg class="field" viewBox="0 0 400 280" aria-hidden="true" fill="currentColor"><path d="M200 280 0 80a290 290 0 0 1 400 0z"/><path d="M200 280 100 180a145 145 0 0 1 200 0z"/><path d="m200 280-54-54 54-54 54 54z"/></svg><div class="head">
-  <h1>NPBファーム 集客トラッカー 2026</h1>
+  <div class="title-row"><h1 id="title">NPBファーム 集客トラッカー</h1><div class="years" id="years" role="group" aria-label="シーズンを選ぶ" hidden></div></div>
   <p class="sub"><span>ファーム公式戦の観客動員数</span><span id="last-updated">読込中...</span></p>
   <div class="stats-row" id="stats-row"><div class="loading">データ読込中...</div></div>
 </div></header>
@@ -139,15 +146,15 @@ h1{font-size:var(--font-600);line-height:var(--line-600)}
     <div class="chart-box"><canvas id="lineChart" role="img" aria-label="観客動員数の推移の折れ線グラフ"></canvas></div>
   </section>
   <section class="chart-panel">
-    <div class="chart-header"><h2>土日祝と平日の比較（1試合平均・人）</h2><div class="legend"><span class="legend-item">濃い色：土日祝</span><span class="legend-item">薄い色：平日</span></div></div>
+    <div class="chart-header"><h2>土日祝と平日の比較（1試合平均・人）</h2><div class="legend" id="week-legend"><span class="legend-item">濃い色：土日祝</span><span class="legend-item">薄い色：平日</span></div></div>
     <p class="lead" id="week-lead"></p>
     <div class="chart-box tall"><canvas id="weekChart" role="img" aria-label="球団別に土日祝と平日の平均入場者数を比べた棒グラフ"></canvas></div>
-    <p class="panel-note">土日祝が平日の何倍かを、大きい順に並べています。祝日と振替休日は土日祝に含みます。</p>
+    <p class="panel-note" id="week-note">土日祝が平日の何倍かを、大きい順に並べています。祝日と振替休日は土日祝に含みます。</p>
   </section>
   <section class="chart-panel">
-    <div class="chart-header"><h2>昨年との比較（1試合平均・人）</h2><div class="legend"><span class="legend-item">濃い色：2026年</span><span class="legend-item">薄い色：2025年</span></div></div>
-    <p class="lead">昨年の同じ試合数の時点での平均と比べています。</p>
-    <div class="chart-box tall"><canvas id="yoyChart" role="img" aria-label="球団別に2026年と2025年の平均入場者数を比べた棒グラフ"></canvas></div>
+    <div class="chart-header"><h2>前年との比較（1試合平均・人）</h2><div class="legend" id="yoy-legend"></div></div>
+    <p class="lead" id="yoy-lead">前年の同じ試合数の時点での平均と比べています。</p>
+    <div class="chart-box tall"><canvas id="yoyChart" role="img" aria-label="球団別に前年との平均入場者数を比べた棒グラフ"></canvas></div>
     <div id="yoy-notes"></div>
   </section>
 </div>
@@ -174,13 +181,12 @@ const $=id=>document.getElementById(id);
 const num=v=>v.toLocaleString();
 const avgOf=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:0;
 const md=d=>d.slice(5).split('-').map(Number).join('/');
-// 2026年の祝日・休日（内閣府）。試合期間の3月〜11月。年が変わったら更新する
-const HOLIDAYS=new Set(['03-20','04-29','05-03','05-04','05-05','05-06','07-20','08-11','09-21','09-22','09-23','10-12','11-03','11-23'].map(d=>'2026-'+d));
-const isDayOff=d=>HOLIDAYS.has(d)||[0,6].includes(new Date(d+'T00:00:00Z').getUTCDay());
+const isDayOff=d=>season.holidays.includes(d.slice(5))||[0,6].includes(new Date(d+'T00:00:00Z').getUTCDay());
 const axis=(o={})=>({ticks:{color:C.sub,font:FONT,...o.ticks},grid:{color:C.line,display:o.grid!==false},border:{display:false},...o.scale});
 Chart.defaults.animation.duration=matchMedia('(prefers-reduced-motion:reduce)').matches?0:400;
 
-let entries=[],mode='total',team=null,open=null;
+// 年ごとの設定は seasons.json。試合が1つでも入った年だけ、切り替えのボタンを出す
+let seasons=[],season={year:0,holidays:[]},entries=[],mode='total',team=null,liked=null,open=null;
 const charts={};
 const draw=(id,cfg)=>{charts[id]?.destroy();charts[id]=new Chart($(id),cfg);};
 // 球団を選んでいるときは、ほかの球団を薄くする
@@ -189,20 +195,50 @@ const weak=t=>colorOf(t)+(team&&team!==t?'1A':'40');
 const edge=t=>team&&team!==t?C.line:C.now;
 const bold=t=>({...FONT,weight:team===t?700:400});
 
+async function getJSON(file){
+  const r=await fetch(file);
+  if(r.status===404)return null;
+  if(!r.ok)throw new Error(file+' '+r.status);
+  return r.json();
+}
 async function init(){
   try{
-    const base=location.pathname.replace(/\/[^/]*$/,'');
-    const data=await(await fetch(base+'/data.json')).json();
-    entries=data.games||[];
-    const last=entries.reduce((m,e)=>e.date>m?e.date:m,'');
-    $('last-updated').textContent=last?md(last)+'の試合まで':'データなし';
-    if(data.updated_at)$('checked').textContent='データは毎日自動で確認しています（最終確認 '+data.updated_at.slice(0,10).replaceAll('-','/')+'）。';
+    const today=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'});
+    const all=(await getJSON('seasons.json')).filter(s=>s.start<=today).sort((a,b)=>a.year-b.year);
+    const got=await Promise.all(all.map(s=>getJSON(s.data).then(d=>({...s,...d,games:d?.games||[]}),e=>{console.error(e);return{...s,games:[],failed:true};})));
+    seasons=got.filter(s=>s.games.length||s.failed);
+    if(!seasons.length)$('last-updated').textContent='データなし';
   }catch(e){
-    $('last-updated').textContent='データを読み込めませんでした。時間をおいて開き直してください';
+    $('last-updated').textContent=LOAD_ERROR;
     console.error(e);
   }
-  try{const t=localStorage.getItem('team');if(t&&TEAMS_COLOR[t])team=t;}catch{}
-  render();
+  try{const t=localStorage.getItem('team');if(TEAMS_COLOR[t])liked=t;}catch{}
+  showSeason();
+}
+const LOAD_ERROR='データを読み込めませんでした。時間をおいて開き直してください';
+
+// 開いたときは最新の年。?year=2026 のように書けば、その年を開く
+function showSeason(){
+  const y=+new URLSearchParams(location.search).get('year');
+  season=seasons.find(s=>s.year===y)||seasons.at(-1)||season;
+  entries=season.games||[];
+  // 選んだ球団は年を変えても残す。その年にまだホーム試合がなければ「すべて」にする
+  team=entries.some(e=>e.home===liked)?liked:null;
+  if(season.year){
+    const last=entries.reduce((m,e)=>e.date>m?e.date:m,''),latest=season===seasons.at(-1);
+    document.title=$('title').textContent=`NPBファーム 集客トラッカー ${season.year}`;
+    $('last-updated').textContent=season.failed?LOAD_ERROR:md(last)+'の試合まで';
+    $('checked').textContent=!latest?`${season.year}年の集計は終わっています。`:season.updated_at?'データは毎日自動で確認しています（最終確認 '+season.updated_at.slice(0,10).replaceAll('-','/')+'）。':'';
+  }
+  $('years').hidden=seasons.length<2;
+  $('years').innerHTML=seasons.map(s=>`<button type="button" class="year${s===season?' active':''}" aria-pressed="${s===season}" data-year="${s.year}">${s.year}</button>`).join('');
+  render();showPicked();
+}
+function selectYear(y){
+  if(y===season.year)return;
+  history.pushState(null,'','?year='+y);
+  showSeason();
+  $('years').querySelector('.active').focus();
 }
 
 function render(){renderStats();renderPick();renderRank();renderLine();renderWeek();renderYoY();}
@@ -234,7 +270,7 @@ function renderPick(){
   $('pick').innerHTML=all.map(t=>`<button type="button" class="chip${t===team?' active':''}" aria-pressed="${t===team}" data-team="${t||''}">${t?chip(t)+t:'すべて'}</button>`).join('');
 }
 function selectTeam(t){
-  team=t||null;
+  team=liked=t||null;
   try{team?localStorage.setItem('team',team):localStorage.removeItem('team');}catch{}
   document.querySelectorAll('.chip').forEach(b=>{const on=(b.dataset.team||null)===team;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on);});
   showPicked();renderRank();renderLine();renderWeek();renderYoY();
@@ -267,7 +303,7 @@ function weekly(){
 function renderLine(){
   const s=team&&teamStats()[team];
   const pts=s?s.games.map(g=>({x:md(g.date),label:`${md(g.date)} ${g.away}戦`,v:g.audience})):weekly();
-  if(!pts.length)return;
+  if(!pts.length){charts.lineChart?.destroy();return;}
   const mean=s?s.avg:Math.round(avgOf(entries.map(e=>e.audience))),c=s?colorOf(team):C.now;
   const top=pts.reduce((m,p,i)=>p.v>pts[m].v?i:m,0),right=top<pts.length/2;
   $('line-title').textContent=s?`${team}の観客動員の推移（人）`:'全球団の観客動員の推移（週ごとの1試合平均・人）';
@@ -283,7 +319,7 @@ function renderLine(){
     plugins:[ChartDataLabels]});
 }
 
-// 2本の棒を球団ごとに並べるグラフ（土日祝と平日、今年と昨年で共用）
+// 2本の棒を球団ごとに並べるグラフ（土日祝と平日、その年と前年で共用）
 function pairChart(id,rows,names,tag,title){
   const wide=WIDE.matches,lab=rows.map(r=>r.label||r.team);
   const cat=axis({grid:false,ticks:{autoSkip:false,color:C.text,maxRotation:0,font:c=>bold(rows[c.index]?.team)}}),val=axis({scale:{beginAtZero:true}});
@@ -303,30 +339,46 @@ function renderWeek(){
   const rows=Object.entries(teamStats()).map(([t,s])=>{const[e,d]=split(s.games);return{team:t,a:Math.round(avgOf(e)),b:Math.round(avgOf(d)),ne:e.length,nd:d.length,k:avgOf(e)/avgOf(d)};}).filter(r=>r.ne&&r.nd).sort((x,y)=>y.k-x.k);
   const [e,d]=split(entries).map(avgOf),me=rows.find(r=>r.team===team);
   $('week-lead').textContent=!rows.length?'':me?`${team}は、土日祝が${num(me.a)}人、平日が${num(me.b)}人で、土日祝は平日の${me.k.toFixed(1)}倍です。`:`全球団の平均は、土日祝が${num(Math.round(e))}人、平日が${num(Math.round(d))}人で、土日祝は平日の${(e/d).toFixed(1)}倍です。`;
-  pairChart('weekChart',rows,['土日祝','平日'],r=>r.k.toFixed(1)+'倍',r=>`${r.team}（土日祝${r.ne}試合、平日${r.nd}試合）`);
+  if(entries.length&&!rows.length)$('week-lead').textContent='土日祝と平日の両方でホーム試合を行った球団が出ると、ここで比べられます。';
+  for(const e of[$('weekChart').parentElement,$('week-legend'),$('week-note')])e.hidden=!rows.length;
+  if(rows.length)pairChart('weekChart',rows,['土日祝','平日'],r=>r.k.toFixed(1)+'倍',r=>`${r.team}（土日祝${r.ne}試合、平日${r.nd}試合）`);
 }
 
 const pct=v=>(v>=100?'+':'−')+Math.abs(v-100)+'%';
+// 前年のホーム試合の入場者数を、球団ごとに日付順で返す
+function lastYear(){
+  const p=seasons.find(s=>s.year===season.year-1);
+  if(!p)return season.year===2026?GAMES_2025:{};
+  const o={};
+  [...p.games].sort((a,b)=>a.date.localeCompare(b.date)).forEach(g=>(o[g.home]??=[]).push(g.audience));
+  return o;
+}
 function renderYoY(){
+  const prevAll=lastYear(),Y=season.year,P=Y-1;
   const st=teamStats(),noTop=a=>(a.reduce((s,v)=>s+v,0)-Math.max(...a))/(a.length-1);
-  const rows=Object.keys(GAMES_2025).filter(t=>st[t]).map(t=>{
-    const now=st[t].games.map(g=>g.audience),n=now.length,prev=GAMES_2025[t].slice(0,n);
+  const rows=Object.keys(prevAll).filter(t=>st[t]).map(t=>{
+    const now=st[t].games.map(g=>g.audience),n=now.length,prev=prevAll[t].slice(0,n);
     const a=st[t].avg,b=Math.round(avgOf(prev)),short=prev.length<n;
-    return{team:t,label:t+(short?'※':''),a,b,n,m:prev.length,short,ratio:Math.round(a/b*100),rest:n>1&&prev.length>1?Math.round(noTop(now)/noTop(prev)*100):null};
+    return{team:t,label:t+(short?'※':''),a,b,n,m:prev.length,short,ratio:Math.round(a/b*100),rest:n>=10&&prev.length>=10?Math.round(noTop(now)/noTop(prev)*100):null};
   }).sort((x,y)=>y.ratio-x.ratio);
-  pairChart('yoyChart',rows,['2026年','2025年'],r=>pct(r.ratio),r=>`${r.team} ${pct(r.ratio)}（今年${r.n}試合、昨年${r.m}試合）`);
+  $('yoy-legend').innerHTML=rows.length?`<span class="legend-item">濃い色：${Y}年</span><span class="legend-item">薄い色：${P}年</span>`:'';
+  $('yoyChart').parentElement.hidden=!rows.length;
+  $('yoy-lead').textContent=rows.length?`${P}年の同じ試合数の時点での平均と比べています。`:'前年のデータがないため、比べられません。';
+  if(rows.length)pairChart('yoyChart',rows,[Y+'年',P+'年'],r=>pct(r.ratio),r=>`${r.team} ${pct(r.ratio)}（${Y}年${r.n}試合、${P}年${r.m}試合）`);
   const sh=rows.filter(r=>r.short),big=rows.filter(r=>r.rest!==null&&Math.abs(r.rest-r.ratio)>=10);
   $('yoy-notes').innerHTML=
-    (sh.length?`<p class="panel-note">※ 今年の試合数が昨年の記録より多いため、昨年の全試合の平均と比べています：${sh.map(r=>`${r.team}（今年${r.n}、昨年${r.m}）`).join('、')}</p>`:'')+
+    (sh.length?`<p class="panel-note">※ ${Y}年の試合数が${P}年より多いため、${P}年の全試合の平均と比べています：${sh.map(r=>`${r.team}（${Y}年${r.n}、${P}年${r.m}）`).join('、')}</p>`:'')+
     (big.length?`<p class="panel-note">1試合の大入りで大きく変わる球団があります。両年とも最多の1試合を除くと：${big.map(r=>`${r.team} ${pct(r.ratio)}→${pct(r.rest)}`).join('、')}</p>`:'');
 }
 
 $('pick').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)selectTeam(b.dataset.team);});
+$('years').addEventListener('click',e=>{const b=e.target.closest('.year');if(b)selectYear(+b.dataset.year);});
+addEventListener('popstate',showSeason);
 $('mode-tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;mode=b.dataset.mode;
   document.querySelectorAll('#mode-tabs .tab').forEach(t=>{const on=t===b;t.classList.toggle('active',on);t.setAttribute('aria-pressed',on);});renderRank();});
 $('summary-table').addEventListener('click',e=>{const b=e.target.closest('.team-btn');if(!b)return;const t=b.dataset.open;open=open===t?null:t;renderRank();document.querySelector(`[data-open="${t}"]`)?.focus();});
 WIDE.addEventListener('change',()=>{if(entries.length){renderLine();renderWeek();renderYoY();}});
-init().then(showPicked);
+init();
 // 文字の読み込みで高さが変わったときに、グラフを合わせ直す
 document.fonts?.ready.then(()=>Object.values(charts).forEach(c=>c.resize()));
 </script>
