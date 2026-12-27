@@ -186,8 +186,8 @@ const TOP_HOME={
   '巨人':'東京ドーム','阪神':'甲子園','中日':'バンテリンドーム','広島':'マツダスタジアム','ヤクルト':'神宮','DeNA':'横浜','ソフトバンク':'みずほPayPay',
   '日本ハム':'エスコンF','オリックス':'京セラD大阪','ロッテ':'ZOZOマリン','楽天':'楽天モバイル','西武':'ベルーナドーム',
 };
-const VENUE_NAME={'甲子園':'甲子園球場','みずほPayPay':'みずほPayPayドーム','エスコンF':'エスコンフィールド','ほっと神戸':'ほっともっと神戸','楽天モバイル':'楽天モバイル 最強パーク'};
-const venueOf=g=>g.venue?(VENUE_NAME[g.venue]||g.venue)+(TOP_HOME[g.home]===g.venue?'（1軍本拠地）':''):'';
+const VENUE_NAME={'甲子園':'甲子園球場','みずほPayPay':'みずほPayPayドーム','エスコンF':'エスコンフィールド','ほっと神戸':'ほっともっと神戸','楽天モバイル':'楽天モバイル 最強パーク','戸田':'戸田球場','ちゅ〜る':'ちゅ〜るスタジアム清水'};
+const venueOf=g=>g.venue?(VENUE_NAME[g.venue.replace(/[~～]/g,'〜')]||g.venue)+(TOP_HOME[g.home]===g.venue?'（1軍本拠地）':''):'';
 const colorOf=t=>TEAMS_COLOR[t]||C.now;
 const chip=t=>`<span class="team-dot" style="background:${colorOf(t)}"></span>`;
 const tk=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -303,7 +303,7 @@ function renderRank(){
   hideTip();
   document.querySelector('#summary-table tbody').innerHTML=rows.map(([t,s],i)=>
     `<tr data-row="${t}" class="${t===team?'me ':''}${open===t?'open':''}"><td>${i+1}</td><td>${MID.matches?chip(t)+t:`<button type="button" class="team-btn" data-open="${t}" aria-expanded="${open===t}">${chip(t)}${t}</button>`}</td><td>${s.count}</td><td${key('total')}>${num(s.total)}</td><td${key('avg')}>${num(s.avg)}</td><td class="hide-sp">${cell(t,"最多",s.max)}</td><td class="hide-sp">${cell(t,"最少",s.min)}</td><td class="more only-sp"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></td></tr>`+
-    (open===t&&!MID.matches?`<tr class="detail"><td colspan="8">${game('最多',s.max)}${s.max.venue?`<br>${venueOf(s.max)}`:''}<br>${game('最少',s.min)}</td></tr>`:'')).join('');
+    (open===t&&!MID.matches?`<tr class="detail"><td colspan="8">${game('最多',s.max)}${s.max.venue?`<br>最多の会場 ${venueOf(s.max)}`:''}<br>${game('最少',s.min)}</td></tr>`:'')).join('');
   // 棒グラフの高さは表に合わせるので、必ず表を作ってから描く
   draw('barChart',{type:'bar',
     data:{labels,datasets:[{data:rows.map(([,s])=>val(s)),backgroundColor:labels.map(strong),borderColor:labels.map(edge),borderWidth:1,borderRadius:4,barPercentage:.8,categoryPercentage:.8}]},
