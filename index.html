@@ -111,7 +111,7 @@ h1{font-size:var(--font-600);line-height:var(--line-600)}
   <div class="stats-row" id="stats-row"><div class="loading">データ読込中...</div></div>
 </div></header>
 <main class="page">
-<p class="pick-label" id="pick-label">好きな球団を選ぶと、すべてのグラフで目立ちます</p>
+<p class="pick-label" id="pick-label">球団を選ぶと、その球団だけ濃く表示されます</p>
 <div class="pick" id="pick" role="group" aria-labelledby="pick-label" data-scroll></div>
 
 <div class="charts-grid">
@@ -130,7 +130,7 @@ h1{font-size:var(--font-600);line-height:var(--line-600)}
           <thead><tr><th>順位</th><th>球団</th><th>試合</th><th>累計</th><th>平均</th><th class="hide-sp">最多</th><th class="hide-sp">最少</th></tr></thead>
           <tbody></tbody>
         </table>
-        <p class="panel-note">球団名を押すと、最多と最少の試合が見られます。</p>
+        <p class="panel-note">球団名を押すと、観客が最多・最少だった試合を表示します。</p>
       </div>
     </div>
   </section>
@@ -146,7 +146,7 @@ h1{font-size:var(--font-600);line-height:var(--line-600)}
   </section>
   <section class="chart-panel">
     <div class="chart-header"><h2>昨年との比較（1試合平均・人）</h2><div class="legend"><span class="legend-item">濃い色：2026年</span><span class="legend-item">薄い色：2025年</span></div></div>
-    <p class="lead">昨年の、同じ試合数を終えた時点の平均と比べています。</p>
+    <p class="lead">昨年の同じ試合数の時点での平均と比べています。</p>
     <div class="chart-box tall"><canvas id="yoyChart" role="img" aria-label="球団別に2026年と2025年の平均入場者数を比べた棒グラフ"></canvas></div>
     <div id="yoy-notes"></div>
   </section>
@@ -224,7 +224,7 @@ function renderStats(){
     card('総入場者数',total>=10000?(total/10000).toFixed(1)+'<span>万人</span>':num(total)+'<span>人</span>',cnt+'試合の合計')+
     card('平均入場者数',num(cnt?Math.round(total/cnt):0)+'<span>人</span>','1試合あたり')+
     card('最多集客チーム',top?chip(top[0])+top[0]:'—',`累計 ${num(top?.[1].total||0)}人`)+
-    card('集計期間',cnt?md(dates[0])+'〜'+md(dates.at(-1)):'—',`試合があった日 ${dates.length}日`);
+    card('集計期間',cnt?md(dates[0])+'〜'+md(dates.at(-1)):'—',`試合日数 ${dates.length}日`);
 }
 
 function renderPick(){
