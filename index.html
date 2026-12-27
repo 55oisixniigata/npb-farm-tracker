@@ -50,8 +50,8 @@ h2{font-size:var(--font-400);line-height:var(--line-400)}
 .legend{display:flex;flex-wrap:wrap;gap:var(--space-050) var(--space-200);font-size:var(--font-100);line-height:var(--line-100);color:var(--color-text-subtle)}
 .legend-item{display:flex;align-items:center;gap:var(--space-075)}
 .legend-dot{width:var(--space-150);height:var(--space-150);border-radius:var(--radius-xs)}
-.legend-dot.prev{background:var(--color-compare)}
-.team-dot{display:inline-block;width:var(--space-100);height:var(--space-100);border-radius:var(--radius-full);margin-right:var(--space-075)}
+.legend-dot.prev{background:var(--color-surface);border:var(--stroke-1) solid var(--color-compare-strong)}
+.team-dot{border:var(--stroke-1) solid var(--color-compare-strong);display:inline-block;width:var(--space-100);height:var(--space-100);border-radius:var(--radius-full);margin-right:var(--space-075)}
 .rank-panel-scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:var(--font-200);line-height:var(--line-200)}
 th,td{padding:var(--space-100) 0 var(--space-100) var(--space-100);border-bottom:var(--stroke-1) solid var(--color-border);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -136,14 +136,16 @@ h1{font-size:var(--font-600);line-height:var(--line-600)}
 const GAMES_2025 = {"DeNA":[705,365,1439,774,1084,1006,351,506,628,640,1599,1409,581,1497,2028,2657,3177,581,803,672,453,545,377,928,2047,1983,452,3099,655,402,705,657,1302,859,931,303,310,498,1188,962,3499,1380,947,1658,1438,1180,1297,1303,1817,1821,1833,759,827,707,1587,1321,1065,1038,1617,794,421,972,986,2011,2071,1632],"巨人":[2503,1142,1473,1386,1024,972,954,477,2533,1055,2536,2503,1606,2633,2757,2591,2624,2628,1732,1149,2550,2711,1533,807,1233,1124,1214,1295,1271,1044,1078,1163,841,1867,1808,2734,2808,2724,2273,2680,1825,2673,2023,26313,1304,1140,1275,1339,730,850,603,2690,2870,1148,2443,2505,1129,2365,2691],"ヤクルト":[515,479,601,583,481,420,481,305,367,249,244,116,196,168,354,412,616,611,357,372,239,289,276,438,280,433,448,384,425,532,201,205,202,362,352,306,310,381,570,598,331,349,317,263,321,403,472,466,439,384,366,405,206,309,319,492,672,492,688,420,522],"楽天":[168,164,144,158,143,120,174,1513,60,54,59,104,151,150,2064,177,94,674,908,2741,88,121,172,164,156,143,159,156,196,181,123,165,160,117,135,112,159,1277,1221,134,168,141,6820,185,141,161,167,2077,2067,908,149,156,168,164,162,165,2683,174,165,170,679,2563,747],"ロッテ":[105,105,249,243,265,257,241,240,98,48,131,108,118,292,352,133,164,175,174,117,95,1143,1062,688,507,412,354,507,414,376,441,1092,1040,928,765,635,481,397,327,340,440,471,396,313,279,1058,810,613,542,548,524,438,335,308,417,455,411],"日本ハム":[2513,1672,2606,3155,1849,1743,2142,1707,1540,888,1228,1099,1025,1057,1159,1250,1303,857,753,668,511,700,593,472,483,636,614,518,582,600,557,487,568,659,711,685,661,630,528,531,534,527,509,485,513,551,537,552,515,547,572,591,605,619,623,632,645,657,671,685,699],"西武":[1672,1567,2606,195,183,128,197,853,1068,196,186,2094,2449,172,4493,184,196,159,182,2400,182,194,135,178,174,1659,1732,104,177,176,173,180,1643,1441,1872,188,167,176,194,144,2543,1646,803,187,138,162,149,110,193,169,4697,97,164,191,185,202,210],"オイシックス":[3034,3155,1547,1192,605,2558,906,1304,2372,733,506,1809,974,603,826,600,863,1823,1867,567,605,582,2076,5077,4796,769,852,669,680,584,1349,6157,2621,447,1709,896,620,1405,849,874,997,1525,1794,975,977,1653,1923,4508,2647,2009,717,518,2209,2979,2421,2617,727,2532,892,1530,2819,3271],"阪神":[3741,4079,2266,4169,2750,4016,3970,2307,3058,2814,2477,4052,4204,859,974,4283,1344,3472,3209,2388,2325,2228,3073,3355,2202,4010,4212,1068,1087,3115,4233,5856,2047,2070,2820,4114,4100,4006,4133,3274,1692,1819,1712,4347,4351,4357,4202,4294,3575,4331,4350,3524,3150,1409,2317,2208,1739,1827,1673,4337,2273,2303,3297,4352,4355],"広島":[151,486,503,550,108,318,382,453,301,420,512,252,475,211,176,319,2959,4626,3519,649,1150,1462,4431,2170,462,707,360,252,90,442,118,275,152,360,1552,222,407,429,202,223,113,306,450,587,298,414,548,237,820,672,653,214,243,282,2548,1438,455,1268],"中日":[1249,2508,1176,1360,1366,2276,2084,838,1580,1401,1306,1109,1526,3241,2758,2153,3668,1402,1588,3212,1308,1698,1515,1702,1161,1335,1478,514,678,605,631,842,1375,1302,786,3413,3403,746,2923,2910,1343,1127,3223,3353,922,3504,3402,604,704,412,878,1012,642,3136,3069,2805,864,820,1141,3641,3758],"オリックス":[421,383,394,1354,1350,409,224,241,276,657,1338,1564,294,310,286,354,377,1467,327,355,2105,1803,264,267,218,218,1882,945,1675,199,1087,466,302,188,1721,1544,201,323,266,215,234,221,210,1575,1565,132,202,285,1588,151,171,2473,788,1267,443,907,1815,1144,143,162,111,1016,1102,684,2145,348,392],"ソフトバンク":[1806,1461,1016,1300,1269,1345,1605,1575,1407,1562,1203,1181,1475,2402,2134,2587,1581,1405,3113,2551,1194,2203,2751,1351,1300,1222,1133,1303,1437,3113,2682,1232,1225,1201,1054,2254,2012,1151,1805,1027,1009,1802,1522,1522,2303,1932,1076,1011,1262,2477,3045,2527,1561,2351,2741,2803,1451,1406,1567,2509,3079,2502,1517,2027,1603,2007,2178,1901,2555,2211,3113],"ハヤテ":[846,887,521,542,485,1315,834,915,1334,741,1046,1248,1268,225,820,449,451,434,446,323,805,1621,369,414,454,639,548,248,277,1410,1127,758,359,1306,1708,1012,603,509,501,1238,423,468,372,519,536,1273,1191,409,331,403,635,921,1179,607,2121,1803]};
 
 // 外部に公開するページなので、全球団を同じ扱いにする（特定の球団だけを強調しない）。
-// 球団の色は、白地で見えるよう背景との差を3:1以上にしてある
-const TEAMS_COLOR={
-  '巨人':'#DB6B00','阪神':'#B08600','中日':'#2F6FCC','広島':'#E60012','ヤクルト':'#00873C','DeNA':'#008CB0','ソフトバンク':'#8A7500',
-  '日本ハム':'#4F7FB8','オリックス':'#24427A','ロッテ':'#6B7280','楽天':'#8C0014','西武':'#3A8AC6','オイシックス':'#E8541A','ハヤテ':'#8E4BA8',
+// 球団の色はファンが見つけやすいよう以前のまま。淡い色も見えるよう、棒と点にはグレーの細い縁を付ける
+const TEAMS_COLOR = {
+  '巨人':'#FF8C00','阪神':'#FFD700','中日':'#4a8fe8','広島':'#E60012',
+  'ヤクルト':'#00A650','DeNA':'#00b4d8','ソフトバンク':'#F6C90E',
+  '日本ハム':'#7b9fd4','オリックス':'#5b9bd5','ロッテ':'#adb5bd',
+  '楽天':'#AC0013','西武':'#6ea8d8','オイシックス':'#FF6B35','ハヤテ':'#9b59b6',
 };
 const colorOf=t=>TEAMS_COLOR[t]||C.now;
 const tk=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-const C={now:tk('--color-compare-strong'),prev:tk('--color-compare'),text:tk('--color-text'),sub:tk('--color-text-subtle'),line:tk('--color-border')};
+const C={now:tk('--color-compare-strong'),bg:tk('--color-surface'),text:tk('--color-text'),sub:tk('--color-text-subtle'),line:tk('--color-border')};
 const FONT={family:tk('--font-family'),size:12};
 const WIDE=matchMedia('(min-width:1024px)');
 const num=v=>v.toLocaleString();
@@ -220,7 +222,7 @@ function renderBarChart(){
   const labels=sorted.map(([t])=>t);const data=sorted.map(s=>val(s));
   if(barChart)barChart.destroy();
   barChart=new Chart(document.getElementById('barChart'),{type:'bar',
-    data:{labels,datasets:[{data,backgroundColor:labels.map(colorOf),borderRadius:4,barPercentage:.8,categoryPercentage:.8}]},
+    data:{labels,datasets:[{data,backgroundColor:labels.map(colorOf),borderColor:C.now,borderWidth:1,borderRadius:4,barPercentage:.8,categoryPercentage:.8}]},
     options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,layout:{padding:{right:64}},
       plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${num(ctx.parsed.x)}人`}},
         datalabels:{anchor:'end',align:'end',clamp:true,color:C.text,font:FONT,formatter:num}},
@@ -244,9 +246,9 @@ function renderYoYChart(){
   if(yoyChart)yoyChart.destroy();
   yoyChart=new Chart(document.getElementById('yoyChart'),{type:'bar',
     data:{labels:result.map(r=>r.team),datasets:[
-      {label:'2026年',data:result.map(r=>r.avg2026),backgroundColor:result.map(r=>colorOf(r.team)),borderRadius:4,categoryPercentage:.85,
+      {label:'2026年',data:result.map(r=>r.avg2026),backgroundColor:result.map(r=>colorOf(r.team)),borderColor:C.now,borderWidth:1,borderRadius:4,categoryPercentage:.85,
         datalabels:{anchor:'end',align:'end',color:C.text,font:FONT,textAlign:'center',formatter:(v,c)=>wide?[num(v),pct(result[c.dataIndex])]:num(v)+'  '+pct(result[c.dataIndex])}},
-      {label:'2025年',data:result.map(r=>r.avg2025atN),backgroundColor:C.prev,borderRadius:4,categoryPercentage:.85,datalabels:{display:false}}
+      {label:'2025年',data:result.map(r=>r.avg2025atN),backgroundColor:C.bg,borderColor:C.now,borderWidth:1,borderRadius:4,categoryPercentage:.85,datalabels:{display:false}}
     ]},
     options:{indexAxis:wide?'x':'y',responsive:true,maintainAspectRatio:false,layout:{padding:wide?{top:40}:{right:80}},interaction:{mode:'index',intersect:false,axis:wide?'x':'y'},
       plugins:{legend:{display:false},tooltip:{callbacks:{
@@ -260,7 +262,7 @@ function renderTeamTabs(){
   const stats=teamStats();const teams=Object.keys(stats).sort((a,b)=>stats[b].total-stats[a].total);
   if(!lineTeam||!stats[lineTeam])lineTeam=teams[0];
   document.getElementById('team-tabs').innerHTML=teams.map(t=>
-    `<button type="button" class="tab${t===lineTeam?' active':''}" aria-pressed="${t===lineTeam}" onclick="selectTeam('${t}',this)">${t}</button>`).join('');
+    `<button type="button" class="tab${t===lineTeam?' active':''}" aria-pressed="${t===lineTeam}" onclick="selectTeam('${t}',this)"><span class="team-dot" style="background:${colorOf(t)}"></span>${t}</button>`).join('');
 }
 
 function selectTeam(team,btn){
@@ -274,7 +276,7 @@ function renderLineChart(){
   if(lineChart)lineChart.destroy();
   lineChart=new Chart(document.getElementById('lineChart'),{type:'line',
     data:{labels:games.map(g=>day(g)+' vs '+g.away),
-      datasets:[{label:lineTeam,data:games.map(g=>g.audience),borderColor:c,backgroundColor:c,borderWidth:2,borderJoinStyle:'round',pointRadius:WIDE.matches?4:2,tension:0}]},
+      datasets:[{label:lineTeam,data:games.map(g=>g.audience),borderColor:c,backgroundColor:c+'33',fill:true,pointBackgroundColor:c,pointBorderColor:C.now,pointBorderWidth:1,borderWidth:2,borderJoinStyle:'round',pointRadius:WIDE.matches?4:2,tension:0}]},
     options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
       plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${num(ctx.parsed.y)}人`}}},
       scales:{x:axis({grid:false,ticks:{maxRotation:0,autoSkipPadding:24,callback:(v,i)=>day(games[i])}}),y:axis({scale:{beginAtZero:true}})}}});
