@@ -4,9 +4,9 @@ NPBファーム公式戦の観客動員数を自動収集・可視化するダ�
 
 ## 🔄 自動更新
 
-GitHub Actionsで **毎日JST 23:00** に自動実行：
+GitHub Actionsで **毎日JST 15:00** に自動実行：
 
-1. dメニュースポーツからPlaywrightでスクレイピング
+1. NPB公式サイトの試合データを取得（Cloudflare Worker経由）
 2. `data.json` に追記
 3. `index.html` を再生成
 4. GitHub Pagesに自動デプロイ
@@ -41,6 +41,6 @@ python scripts/build_html.py
 
 ## 📊 データについて
 
-- データソース: [dメニュースポーツ](https://service.smt.docomo.ne.jp/portal/sports/baseball_f/)
+- データソース: [NPB公式サイト](https://npb.jp/farm/)
 - 収録期間: 2026年3月14日（開幕）〜
 - 前年比較: 2025年の同試合数時点での平均と比較
