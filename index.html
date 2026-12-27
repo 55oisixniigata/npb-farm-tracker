@@ -92,12 +92,17 @@ tbody tr:hover td{background:var(--color-bg-sunken)}
 td.key,tr.me td{font-weight:var(--weight-bold)}
 tr.me td{background:var(--color-fill)}
 .team-btn{display:flex;align-items:center;width:100%;min-height:var(--size-control);padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
-/* 行の右端の山形。押すと開くことを示し、開いている間は上を向く */
+/* 最多・最少の数字：カーソルを合わせる（または押す）と、どの試合かを出す */
+.num-btn{min-height:var(--size-control);padding:0;border:0;background:none;color:inherit;font:inherit;font-variant-numeric:inherit;text-decoration:underline dotted var(--color-compare-strong);text-underline-offset:var(--space-050);cursor:help}
+.tip{position:fixed;z-index:3;padding:var(--space-075) var(--space-150);border-radius:var(--radius-m);background:var(--color-action);color:var(--color-text-inverse);font-size:var(--font-200);line-height:var(--line-200);white-space:nowrap;pointer-events:none}
+.tip[hidden],.only-sp{display:none}
+@media(max-width:767.98px){.only-sp{display:revert}.only-pc{display:none}}
+/* スマホ：最多・最少の列がないので、行を押すと開く。右端の山形は、開いている間は上を向く */
 .more{width:var(--size-icon-s);color:var(--color-text-subtle)}
 .more svg{display:block;width:var(--size-icon-s);height:var(--size-icon-s);fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 tr.open .more svg{transform:rotate(180deg)}
-tr[data-row]{cursor:pointer}tr[data-row]:hover .more{color:var(--color-text)}
-td:has(.team-btn){padding-top:0;padding-bottom:0}
+@media(max-width:767.98px){tr[data-row]{cursor:pointer}}tr[data-row]:hover .more{color:var(--color-text)}
+td:has(.team-btn,.num-btn){padding-top:0;padding-bottom:0}
 tr.detail td{text-align:left;white-space:normal;padding:var(--space-100) var(--space-150);background:var(--color-bg-sunken);font-size:var(--font-100);line-height:var(--line-100)}
 .loading{grid-column:1/-1;color:var(--color-text-subtle);font-size:var(--font-200);line-height:var(--line-200)}
 @media(max-width:767.98px){.hide-sp{display:none}}
@@ -109,7 +114,7 @@ h1{font-size:var(--font-600);line-height:var(--line-600)}
 .stats-row{grid-template-columns:repeat(4,minmax(0,1fr))}
 
 .field{display:block}.chart-panel{padding:var(--space-300)}.stat-value{font-size:var(--font-700);line-height:var(--line-700)}
-.tab,.chip,.team-btn{min-height:var(--size-control-s)}td:has(.team-btn){padding-top:var(--space-025);padding-bottom:var(--space-025)}.pick{flex-wrap:wrap;overflow:visible;margin:0 0 var(--space-100);padding:var(--space-100) 0}.rank{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-400)}
+.tab,.chip,.team-btn,.num-btn{min-height:var(--size-control-s)}td:has(.team-btn,.num-btn){padding-top:var(--space-025);padding-bottom:var(--space-025)}.pick{flex-wrap:wrap;overflow:visible;margin:0 0 var(--space-100);padding:var(--space-100) 0}.rank{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-400)}
 .chart-box.fill{height:auto;min-height:var(--size-chart)}.chart-box.tall{height:var(--size-chart)}
 }
 </style>
@@ -137,10 +142,11 @@ h1{font-size:var(--font-600);line-height:var(--line-600)}
       <div class="chart-box fill"><canvas id="barChart" role="img" aria-label="球団別の観客動員数の棒グラフ。数字は表と同じです"></canvas></div>
       <div class="rank-panel-scroll" data-scroll>
         <table id="summary-table">
-          <thead><tr><th>順位</th><th>球団</th><th>試合</th><th>累計</th><th>平均</th><th class="hide-sp">最多</th><th class="hide-sp">最少</th><th class="more"></th></tr></thead>
+          <thead><tr><th>順位</th><th>球団</th><th>試合</th><th>累計</th><th>平均</th><th class="hide-sp">最多</th><th class="hide-sp">最少</th><th class="more only-sp"></th></tr></thead>
           <tbody></tbody>
         </table>
-        <p class="panel-note">行を押すと、観客が最多・最少だった試合を表示します。</p>
+        <p class="panel-note only-sp">行を押すと、観客が最多・最少だった試合を表示します。</p>
+        <p class="panel-note only-pc">最多・最少の数字にカーソルを合わせるか、数字を押すと、どの試合かを表示します。</p>
       </div>
     </div>
   </section>
@@ -163,6 +169,7 @@ h1{font-size:var(--font-600);line-height:var(--line-600)}
 </div>
 <p class="note">出所：NPB公式サイト。ホーム試合を球団ごとに集計しています。<span id="checked"></span></p>
 </main>
+<div class="tip" id="tip" role="status" hidden></div>
 
 <script>
 const GAMES_2025 = {"DeNA":[705,365,1439,774,1084,1006,351,506,628,640,1599,1409,581,1497,2028,2657,3177,581,803,672,453,545,377,928,2047,1983,452,3099,655,402,705,657,1302,859,931,303,310,498,1188,962,3499,1380,947,1658,1438,1180,1297,1303,1817,1821,1833,759,827,707,1587,1321,1065,1038,1617,794,421,972,986,2011,2071,1632],"巨人":[2503,1142,1473,1386,1024,972,954,477,2533,1055,2536,2503,1606,2633,2757,2591,2624,2628,1732,1149,2550,2711,1533,807,1233,1124,1214,1295,1271,1044,1078,1163,841,1867,1808,2734,2808,2724,2273,2680,1825,2673,2023,26313,1304,1140,1275,1339,730,850,603,2690,2870,1148,2443,2505,1129,2365,2691],"ヤクルト":[515,479,601,583,481,420,481,305,367,249,244,116,196,168,354,412,616,611,357,372,239,289,276,438,280,433,448,384,425,532,201,205,202,362,352,306,310,381,570,598,331,349,317,263,321,403,472,466,439,384,366,405,206,309,319,492,672,492,688,420,522],"楽天":[168,164,144,158,143,120,174,1513,60,54,59,104,151,150,2064,177,94,674,908,2741,88,121,172,164,156,143,159,156,196,181,123,165,160,117,135,112,159,1277,1221,134,168,141,6820,185,141,161,167,2077,2067,908,149,156,168,164,162,165,2683,174,165,170,679,2563,747],"ロッテ":[105,105,249,243,265,257,241,240,98,48,131,108,118,292,352,133,164,175,174,117,95,1143,1062,688,507,412,354,507,414,376,441,1092,1040,928,765,635,481,397,327,340,440,471,396,313,279,1058,810,613,542,548,524,438,335,308,417,455,411],"日本ハム":[2513,1672,2606,3155,1849,1743,2142,1707,1540,888,1228,1099,1025,1057,1159,1250,1303,857,753,668,511,700,593,472,483,636,614,518,582,600,557,487,568,659,711,685,661,630,528,531,534,527,509,485,513,551,537,552,515,547,572,591,605,619,623,632,645,657,671,685,699],"西武":[1672,1567,2606,195,183,128,197,853,1068,196,186,2094,2449,172,4493,184,196,159,182,2400,182,194,135,178,174,1659,1732,104,177,176,173,180,1643,1441,1872,188,167,176,194,144,2543,1646,803,187,138,162,149,110,193,169,4697,97,164,191,185,202,210],"オイシックス":[3034,3155,1547,1192,605,2558,906,1304,2372,733,506,1809,974,603,826,600,863,1823,1867,567,605,582,2076,5077,4796,769,852,669,680,584,1349,6157,2621,447,1709,896,620,1405,849,874,997,1525,1794,975,977,1653,1923,4508,2647,2009,717,518,2209,2979,2421,2617,727,2532,892,1530,2819,3271],"阪神":[3741,4079,2266,4169,2750,4016,3970,2307,3058,2814,2477,4052,4204,859,974,4283,1344,3472,3209,2388,2325,2228,3073,3355,2202,4010,4212,1068,1087,3115,4233,5856,2047,2070,2820,4114,4100,4006,4133,3274,1692,1819,1712,4347,4351,4357,4202,4294,3575,4331,4350,3524,3150,1409,2317,2208,1739,1827,1673,4337,2273,2303,3297,4352,4355],"広島":[151,486,503,550,108,318,382,453,301,420,512,252,475,211,176,319,2959,4626,3519,649,1150,1462,4431,2170,462,707,360,252,90,442,118,275,152,360,1552,222,407,429,202,223,113,306,450,587,298,414,548,237,820,672,653,214,243,282,2548,1438,455,1268],"中日":[1249,2508,1176,1360,1366,2276,2084,838,1580,1401,1306,1109,1526,3241,2758,2153,3668,1402,1588,3212,1308,1698,1515,1702,1161,1335,1478,514,678,605,631,842,1375,1302,786,3413,3403,746,2923,2910,1343,1127,3223,3353,922,3504,3402,604,704,412,878,1012,642,3136,3069,2805,864,820,1141,3641,3758],"オリックス":[421,383,394,1354,1350,409,224,241,276,657,1338,1564,294,310,286,354,377,1467,327,355,2105,1803,264,267,218,218,1882,945,1675,199,1087,466,302,188,1721,1544,201,323,266,215,234,221,210,1575,1565,132,202,285,1588,151,171,2473,788,1267,443,907,1815,1144,143,162,111,1016,1102,684,2145,348,392],"ソフトバンク":[1806,1461,1016,1300,1269,1345,1605,1575,1407,1562,1203,1181,1475,2402,2134,2587,1581,1405,3113,2551,1194,2203,2751,1351,1300,1222,1133,1303,1437,3113,2682,1232,1225,1201,1054,2254,2012,1151,1805,1027,1009,1802,1522,1522,2303,1932,1076,1011,1262,2477,3045,2527,1561,2351,2741,2803,1451,1406,1567,2509,3079,2502,1517,2027,1603,2007,2178,1901,2555,2211,3113],"ハヤテ":[846,887,521,542,485,1315,834,915,1334,741,1046,1248,1268,225,820,449,451,434,446,323,805,1621,369,414,454,639,548,248,277,1410,1127,758,359,1306,1708,1012,603,509,501,1238,423,468,372,519,536,1273,1191,409,331,403,635,921,1179,607,2121,1803]};
@@ -179,6 +186,7 @@ const chip=t=>`<span class="team-dot" style="background:${colorOf(t)}"></span>`;
 const tk=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const C={now:tk('--color-compare-strong'),text:tk('--color-text'),sub:tk('--color-text-subtle'),line:tk('--color-border'),bg:tk('--color-surface')};
 const FONT={family:tk('--font-family'),size:12};
+const MID=matchMedia('(min-width:768px)');
 const WIDE=matchMedia('(min-width:1024px)');
 const $=id=>document.getElementById(id);
 const num=v=>v.toLocaleString();
@@ -284,9 +292,11 @@ function renderRank(){
   const val=s=>mode==='total'?s.total:s.avg;
   const rows=Object.entries(teamStats()).sort((a,b)=>val(b[1])-val(a[1])),labels=rows.map(([t])=>t);
   const game=(l,g)=>`${l} ${num(g.audience)}人（${md(g.date)} ${g.away}戦）`,key=m=>m===mode?' class="key"':'';
+  const cell=(t,l,g)=>`<button type="button" class="num-btn" data-tip="${md(g.date)}（${'日月火水木金土'[new Date(g.date+'T00:00:00Z').getUTCDay()]}）${g.away}戦" aria-label="${t}の${l} ${game('',g).trim()}">${num(g.audience)}</button>`;
+  hideTip();
   document.querySelector('#summary-table tbody').innerHTML=rows.map(([t,s],i)=>
-    `<tr data-row="${t}" class="${t===team?'me ':''}${open===t?'open':''}"><td>${i+1}</td><td><button type="button" class="team-btn" data-open="${t}" aria-expanded="${open===t}">${chip(t)}${t}</button></td><td>${s.count}</td><td${key('total')}>${num(s.total)}</td><td${key('avg')}>${num(s.avg)}</td><td class="hide-sp">${num(s.max.audience)}</td><td class="hide-sp">${num(s.min.audience)}</td><td class="more"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></td></tr>`+
-    (open===t?`<tr class="detail"><td colspan="8">${game('最多',s.max)}<br>${game('最少',s.min)}</td></tr>`:'')).join('');
+    `<tr data-row="${t}" class="${t===team?'me ':''}${open===t?'open':''}"><td>${i+1}</td><td>${MID.matches?chip(t)+t:`<button type="button" class="team-btn" data-open="${t}" aria-expanded="${open===t}">${chip(t)}${t}</button>`}</td><td>${s.count}</td><td${key('total')}>${num(s.total)}</td><td${key('avg')}>${num(s.avg)}</td><td class="hide-sp">${cell(t,"最多",s.max)}</td><td class="hide-sp">${cell(t,"最少",s.min)}</td><td class="more only-sp"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></td></tr>`+
+    (open===t&&!MID.matches?`<tr class="detail"><td colspan="8">${game('最多',s.max)}<br>${game('最少',s.min)}</td></tr>`:'')).join('');
   // 棒グラフの高さは表に合わせるので、必ず表を作ってから描く
   draw('barChart',{type:'bar',
     data:{labels,datasets:[{data:rows.map(([,s])=>val(s)),backgroundColor:labels.map(strong),borderColor:labels.map(edge),borderWidth:1,borderRadius:4,barPercentage:.8,categoryPercentage:.8}]},
@@ -379,7 +389,24 @@ $('years').addEventListener('click',e=>{const b=e.target.closest('.year');if(b)s
 addEventListener('popstate',showSeason);
 $('mode-tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;mode=b.dataset.mode;
   document.querySelectorAll('#mode-tabs .tab').forEach(t=>{const on=t===b;t.classList.toggle('active',on);t.setAttribute('aria-pressed',on);});renderRank();});
-$('summary-table').addEventListener('click',e=>{const b=e.target.closest('[data-row]');if(!b)return;const t=b.dataset.row;open=open===t?null:t;const byBtn=e.target.closest('.team-btn');renderRank();if(byBtn)document.querySelector(`[data-open="${t}"]`)?.focus();});
+// 最多・最少の数字の説明。表の横スクロールで切れないよう、画面に固定して出す
+function showTip(b){
+  const p=$('tip'),r=b.getBoundingClientRect();
+  p.textContent=b.dataset.tip;p.hidden=false;
+  p.style.left=Math.max(8,Math.min(r.right-p.offsetWidth+12,innerWidth-p.offsetWidth-8))+'px';
+  p.style.top=(r.top>p.offsetHeight+8?r.top-p.offsetHeight:r.bottom)+'px';
+}
+function hideTip(){$('tip').hidden=true;}
+const numBtn=e=>e.target.closest?.('.num-btn');
+$('summary-table').addEventListener('pointerover',e=>{const b=numBtn(e);if(b&&e.pointerType==='mouse')showTip(b);});
+$('summary-table').addEventListener('pointerout',e=>{if(numBtn(e)&&e.pointerType==='mouse')hideTip();});
+$('summary-table').addEventListener('focusin',e=>{const b=numBtn(e);if(b?.matches(':focus-visible'))showTip(b);});
+$('summary-table').addEventListener('focusout',hideTip);
+document.addEventListener('click',e=>{const b=numBtn(e);b?showTip(b):hideTip();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip();});
+addEventListener('scroll',hideTip,{passive:true,capture:true});
+MID.addEventListener('change',()=>{if(entries.length)renderRank();});
+$('summary-table').addEventListener('click',e=>{if(MID.matches)return;const b=e.target.closest('[data-row]');if(!b)return;const t=b.dataset.row;open=open===t?null:t;const byBtn=e.target.closest('.team-btn');renderRank();if(byBtn)document.querySelector(`[data-open="${t}"]`)?.focus();});
 WIDE.addEventListener('change',()=>{if(entries.length){renderLine();renderWeek();renderYoY();}});
 init();
 // 文字の読み込みで高さが変わったときに、グラフを合わせ直す
