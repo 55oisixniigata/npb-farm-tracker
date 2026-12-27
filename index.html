@@ -92,8 +92,11 @@ tbody tr:hover td{background:var(--color-bg-sunken)}
 td.key,tr.me td{font-weight:var(--weight-bold)}
 tr.me td{background:var(--color-fill)}
 .team-btn{display:flex;align-items:center;width:100%;min-height:var(--size-control);padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
-.team-btn::after{content:"＋";margin-left:var(--space-050);color:var(--color-text-subtle);font-size:var(--font-100);font-weight:var(--weight-regular)}
-.team-btn[aria-expanded=true]::after{content:"−"}
+/* 行の右端の山形。押すと開くことを示し、開いている間は上を向く */
+.more{width:var(--size-icon-s);color:var(--color-text-subtle)}
+.more svg{display:block;width:var(--size-icon-s);height:var(--size-icon-s);fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+tr.open .more svg{transform:rotate(180deg)}
+tr[data-row]{cursor:pointer}tr[data-row]:hover .more{color:var(--color-text)}
 td:has(.team-btn){padding-top:0;padding-bottom:0}
 tr.detail td{text-align:left;white-space:normal;padding:var(--space-100) var(--space-150);background:var(--color-bg-sunken);font-size:var(--font-100);line-height:var(--line-100)}
 .loading{grid-column:1/-1;color:var(--color-text-subtle);font-size:var(--font-200);line-height:var(--line-200)}
@@ -134,10 +137,10 @@ h1{font-size:var(--font-600);line-height:var(--line-600)}
       <div class="chart-box fill"><canvas id="barChart" role="img" aria-label="球団別の観客動員数の棒グラフ。数字は表と同じです"></canvas></div>
       <div class="rank-panel-scroll" data-scroll>
         <table id="summary-table">
-          <thead><tr><th>順位</th><th>球団</th><th>試合</th><th>累計</th><th>平均</th><th class="hide-sp">最多</th><th class="hide-sp">最少</th></tr></thead>
+          <thead><tr><th>順位</th><th>球団</th><th>試合</th><th>累計</th><th>平均</th><th class="hide-sp">最多</th><th class="hide-sp">最少</th><th class="more"></th></tr></thead>
           <tbody></tbody>
         </table>
-        <p class="panel-note">球団名を押すと、観客が最多・最少だった試合を表示します。</p>
+        <p class="panel-note">行を押すと、観客が最多・最少だった試合を表示します。</p>
       </div>
     </div>
   </section>
@@ -282,8 +285,8 @@ function renderRank(){
   const rows=Object.entries(teamStats()).sort((a,b)=>val(b[1])-val(a[1])),labels=rows.map(([t])=>t);
   const game=(l,g)=>`${l} ${num(g.audience)}人（${md(g.date)} ${g.away}戦）`,key=m=>m===mode?' class="key"':'';
   document.querySelector('#summary-table tbody').innerHTML=rows.map(([t,s],i)=>
-    `<tr${t===team?' class="me"':''}><td>${i+1}</td><td><button type="button" class="team-btn" data-open="${t}" aria-expanded="${open===t}">${chip(t)}${t}</button></td><td>${s.count}</td><td${key('total')}>${num(s.total)}</td><td${key('avg')}>${num(s.avg)}</td><td class="hide-sp">${num(s.max.audience)}</td><td class="hide-sp">${num(s.min.audience)}</td></tr>`+
-    (open===t?`<tr class="detail"><td colspan="7">${game('最多',s.max)}<br>${game('最少',s.min)}</td></tr>`:'')).join('');
+    `<tr data-row="${t}" class="${t===team?'me ':''}${open===t?'open':''}"><td>${i+1}</td><td><button type="button" class="team-btn" data-open="${t}" aria-expanded="${open===t}">${chip(t)}${t}</button></td><td>${s.count}</td><td${key('total')}>${num(s.total)}</td><td${key('avg')}>${num(s.avg)}</td><td class="hide-sp">${num(s.max.audience)}</td><td class="hide-sp">${num(s.min.audience)}</td><td class="more"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></td></tr>`+
+    (open===t?`<tr class="detail"><td colspan="8">${game('最多',s.max)}<br>${game('最少',s.min)}</td></tr>`:'')).join('');
   // 棒グラフの高さは表に合わせるので、必ず表を作ってから描く
   draw('barChart',{type:'bar',
     data:{labels,datasets:[{data:rows.map(([,s])=>val(s)),backgroundColor:labels.map(strong),borderColor:labels.map(edge),borderWidth:1,borderRadius:4,barPercentage:.8,categoryPercentage:.8}]},
@@ -376,7 +379,7 @@ $('years').addEventListener('click',e=>{const b=e.target.closest('.year');if(b)s
 addEventListener('popstate',showSeason);
 $('mode-tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;mode=b.dataset.mode;
   document.querySelectorAll('#mode-tabs .tab').forEach(t=>{const on=t===b;t.classList.toggle('active',on);t.setAttribute('aria-pressed',on);});renderRank();});
-$('summary-table').addEventListener('click',e=>{const b=e.target.closest('.team-btn');if(!b)return;const t=b.dataset.open;open=open===t?null:t;renderRank();document.querySelector(`[data-open="${t}"]`)?.focus();});
+$('summary-table').addEventListener('click',e=>{const b=e.target.closest('[data-row]');if(!b)return;const t=b.dataset.row;open=open===t?null:t;const byBtn=e.target.closest('.team-btn');renderRank();if(byBtn)document.querySelector(`[data-open="${t}"]`)?.focus();});
 WIDE.addEventListener('change',()=>{if(entries.length){renderLine();renderWeek();renderYoY();}});
 init();
 // 文字の読み込みで高さが変わったときに、グラフを合わせ直す
