@@ -5,11 +5,13 @@ Cloudflare Worker経由でNPB公式から観客数を取得する
 """
 
 import csv
+import html
 import json
 import os
 import re
 import sys
 import time
+import unicodedata
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -105,6 +107,51 @@ def fetch_games_for_date(date_str):
         print(f"  {date_str}: エラー {e}")
         return []
 
+# NPB公式の試合ページのURLに使われる球団の記号
+TEAM_CODES = {
+    'g': '巨人', 't': '阪神', 'd': '中日', 'c': '広島', 's': 'ヤクルト', 'db': 'DeNA',
+    'h': 'ソフトバンク', 'f': '日本ハム', 'b': 'オリックス', 'm': 'ロッテ', 'e': '楽天', 'l': '西武',
+    'a': 'オイシックス', 'v': 'ハヤテ',
+}
+
+def parse_venues(page):
+    """NPB公式の月別日程ページから {(日付, ホーム球団): 球場} を取り出す"""
+    venues = {}
+    for row in re.findall(r'<tr\b.*?</tr>', page, re.S):
+        link = re.search(r'/scores_farm/(\d{4})/(\d\d)(\d\d)/([a-z]+)-[a-z]+-\d+', row)
+        if not link or link[4] not in TEAM_CODES:
+            continue
+        for cell in re.findall(r'<td\b.*?</td>', row, re.S):
+            text = html.unescape(re.sub(r'<[^>]+>', ' ', cell))
+            # 球場と開始時間が同じ欄に入っている（例：東京ドーム 18:00）
+            m = re.fullmatch(r'\s*(\D.*?)\s*\d{1,2}:\d\d\s*', text, re.S)
+            if m:
+                name = re.sub(r'\s+', '', re.sub(r'[Ａ-Ｚａ-ｚ０-９]+', lambda x: unicodedata.normalize('NFKC', x[0]), m[1]))
+                venues[f'{link[1]}-{link[2]}-{link[3]}', TEAM_CODES[link[4]]] = name
+                break
+    return venues
+
+def fill_venues(games):
+    """球場がまだ入っていない試合に球場を足す。取れなくても入場者数の更新は続ける"""
+    missing = [g for g in games if not g.get('venue')]
+    for month in sorted({g['date'][:7] for g in missing}):
+        year, mm = month.split('-')
+        try:
+            res = requests.get(f'https://npb.jp/farm/{year}/schedule_{mm}_detail.html', timeout=30)
+            res.raise_for_status()
+            res.encoding = 'utf-8'
+            venues = parse_venues(res.text)
+        except Exception as e:
+            print(f'  球場 {month}: エラー {e}')
+            continue
+        todo = [g for g in missing if g['date'].startswith(month)]
+        for g in todo:
+            venue = venues.get((g['date'], g['home']))
+            if venue:
+                g['venue'] = venue
+        print(f"  球場 {month}: {sum(1 for g in todo if g.get('venue'))}/{len(todo)}試合に追加")
+        time.sleep(0.5)
+
 def next_version(season, current):
     m = re.search(r'v(\d+)$', current)
     n = int(m.group(1)) if m else 0
@@ -122,6 +169,7 @@ def main():
 
     target_dates = get_target_dates(season, games, today)
     if not target_dates:
+        fill_venues(games)
         sidecar['updated_at'] = today.isoformat()
         save_data(season, sidecar)
         save_oisix_csv(season, games)
@@ -146,6 +194,7 @@ def main():
         time.sleep(0.5)
 
     if not new_games:
+        fill_venues(games)
         sidecar['updated_at'] = today.isoformat()
         save_data(season, sidecar)
         save_oisix_csv(season, games)
@@ -154,6 +203,7 @@ def main():
 
     all_games = games + new_games
     all_games.sort(key=lambda x: (x['date'], x['id']))
+    fill_venues(all_games)
 
     new_version = next_version(season, sidecar.get('version', ''))
     sidecar['version'] = new_version
