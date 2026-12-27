@@ -24,23 +24,26 @@ body{margin:0;background:var(--color-bg-sunken);color:var(--color-text);font:var
 h1,h2,p{margin:0}h1,h2{text-wrap:balance}
 :focus-visible{outline:var(--stroke-2) solid var(--color-text);outline-offset:var(--space-025)}
 .page{max-width:var(--size-content);margin:0 auto;padding:var(--space-300) var(--space-200) var(--space-600)}
-header{background:var(--color-action);color:var(--color-text-inverse)}
+header{position:relative;overflow:hidden;background:#14233C;color:var(--color-text-inverse)}
+.field{display:none;position:absolute;right:0;bottom:0;height:100%}.field path{opacity:.05}
+.head{position:relative}
 .head{max-width:var(--size-content);margin:0 auto;padding:var(--space-300) var(--space-200)}
-.team-line{display:flex;height:var(--space-100)}.team-line i{flex:1}
 h1{font-size:var(--font-500);line-height:var(--line-500)}
 h2{font-size:var(--font-400);line-height:var(--line-400)}
 .sub{font-size:var(--font-200);line-height:var(--line-200);margin-top:var(--space-050)}
 .sub span{display:inline-block;margin-right:var(--space-200)}
 .note{font-size:var(--font-100);line-height:var(--line-100);color:var(--color-text-subtle);margin-top:var(--space-300)}
 .stats-row,.charts-grid{display:grid;gap:var(--space-150)}
-.stats-row{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:var(--space-150)}
+.stats-row{grid-template-columns:repeat(2,minmax(0,1fr));}
 .charts-grid{grid-template-columns:minmax(0,1fr)}
-.stat-card,.chart-panel{background:var(--color-surface);border:var(--stroke-1) solid var(--color-border);border-radius:var(--radius-l);padding:var(--space-200);min-width:0}
+.stats-row{margin:var(--space-300) 0 0}.stat-card{border-top:var(--stroke-1) solid var(--color-compare-strong);padding-top:var(--space-150);min-width:0}
+.chart-panel{background:var(--color-surface);border:var(--stroke-1) solid var(--color-border);border-radius:var(--radius-l);padding:var(--space-200);min-width:0}
 .stat-label{font-size:var(--font-200);line-height:var(--line-200);font-weight:var(--weight-bold)}
 .stat-value{font-size:var(--font-500);line-height:var(--line-600);font-weight:var(--weight-bold);font-variant-numeric:tabular-nums;white-space:nowrap}
 .stat-value .team-dot{width:var(--space-300);height:var(--space-300);margin:0 var(--space-100) var(--space-050) 0;border-radius:var(--radius-s)}
 .stat-value span:not(.team-dot){font-size:var(--font-200);line-height:1;font-weight:var(--weight-regular);margin-left:var(--space-025)}
-.stat-sub{font-size:var(--font-100);line-height:var(--line-100);color:var(--color-text-subtle)}
+.stat-sub{font-size:var(--font-100);line-height:var(--line-100);color:var(--color-compare)}
+.head .sub,.head .loading{color:var(--color-compare)}
 .chart-panel{display:flex;flex-direction:column}
 .chart-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-200);flex-wrap:wrap;gap:var(--space-150)}
 .tab-group{display:flex;flex-wrap:wrap;gap:var(--space-100)}
@@ -65,26 +68,25 @@ td.key{font-weight:var(--weight-bold)}
 .loading{grid-column:1/-1;color:var(--color-text-subtle);font-size:var(--font-200);line-height:var(--line-200)}
 @media(max-width:767.98px){.hide-sp{display:none}}
 @media(max-width:479.98px){td .team-dot{width:var(--space-100);margin-right:var(--space-050)}th,td{padding-left:var(--space-050)}th:nth-child(2),td:nth-child(2){padding-left:var(--space-075)}}
-@media(min-width:768px){.stats-row,.charts-grid{gap:var(--space-200)}.stats-row{margin-bottom:var(--space-200)}.stat-value{font-size:var(--font-600)}}
+@media(min-width:768px){.stats-row,.charts-grid{gap:var(--space-200)}.stat-value{font-size:var(--font-600)}}
 @media(min-width:1024px){
 .page{padding:var(--space-300) var(--space-400) var(--space-800)}.head{padding:var(--space-400)}
 h1{font-size:var(--font-600);line-height:var(--line-600)}
 .stats-row{grid-template-columns:repeat(4,minmax(0,1fr))}
 .charts-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.chart-panel.full{grid-column:1/-1}
-.stat-card,.chart-panel{padding:var(--space-300)}.stat-value{font-size:var(--font-700);line-height:var(--line-700)}
+.field{display:block}.chart-panel{padding:var(--space-300)}.stat-value{font-size:var(--font-700);line-height:var(--line-700)}
 .tab{min-height:var(--size-control-s)}
 .chart-box.fill{flex:1}.chart-box.tall{height:var(--size-chart)}
 }
 </style>
 </head>
 <body>
-<header><div class="head">
+<header><svg class="field" viewBox="0 0 400 280" aria-hidden="true" fill="currentColor"><path d="M200 280 0 80a290 290 0 0 1 400 0z"/><path d="M200 280 100 180a145 145 0 0 1 200 0z"/><path d="m200 280-54-54 54-54 54 54z"/></svg><div class="head">
   <h1>NPBファーム 集客トラッカー 2026</h1>
   <p class="sub"><span>ファーム公式戦の観客動員数｜毎日自動更新</span><span id="last-updated">読込中...</span></p>
-</div><div class="team-line" id="team-line" aria-hidden="true"></div></header>
+  <div class="stats-row" id="stats-row"><div class="loading">データ読込中...</div></div>
+</div></header>
 <main class="page">
-
-<div class="stats-row" id="stats-row"><div class="loading">データ読込中...</div></div>
 
 <div class="charts-grid">
   <section class="chart-panel">
@@ -259,7 +261,6 @@ function renderYoYChart(){
     plugins:[ChartDataLabels]});
 }
 
-document.getElementById('team-line').innerHTML=Object.keys(TEAMS_COLOR).map(t=>`<i style="background:${colorOf(t)}"></i>`).join('');
 
 function renderTeamTabs(){
   const stats=teamStats();const teams=Object.keys(stats).sort((a,b)=>stats[b].total-stats[a].total);
